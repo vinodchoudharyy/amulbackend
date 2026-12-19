@@ -6,8 +6,14 @@ require('dotenv').config();
 const { connectDB } = require('./config/database');
 
 const app = express();
-const corsOrigin = (process.env.CORS_ORIGIN || 'http://localhost:5500,http://127.0.0.1:5500').split(',').map(s => s.trim()).filter(Boolean);
-const allowedOrigins = [...corsOrigin, 'https://localhost', 'capacitor://localhost'];
+const configuredOrigins = (process.env.CORS_ORIGIN || '').split(',').map(s => s.trim()).filter(Boolean);
+const allowedOrigins = [...new Set([
+  'https://amulfrontend-gilt.vercel.app',
+  'https://localhost',
+  'capacitor://localhost',
+  ...(process.env.NODE_ENV === 'production' ? [] : ['http://localhost:5500', 'http://127.0.0.1:5500']),
+  ...configuredOrigins
+])];
 app.use(helmet());
 app.use(cors({
   origin(origin, callback) {
@@ -32,7 +38,7 @@ const paymentController = require('./controllers/paymentController');
 app.post('/api/payment/webhook', express.raw({ type: 'application/json' }), paymentController.webhook);
 app.post('/api/payments/webhook', express.raw({ type: 'application/json' }), paymentController.webhook);
 app.use(express.json({ limit: '1mb' }));
-app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 100 }));
+app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 300 }));
 
 app.get('/', (req, res) => res.json({ status: 'ok' }));
 
