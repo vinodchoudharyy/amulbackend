@@ -54,8 +54,8 @@ The existing `/api/recharge/create-order` and `/api/recharge/verify` paths remai
 
 ## Production deployment
 
-1. Deploy the backend to the existing Node.js host and set `MONGODB_URI`, strong JWT secrets, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, recharge limits, and `CORS_ORIGIN=https://amulfrontend-gilt.vercel.app` (or a comma-separated list of exact trusted frontend origins) as host secrets/configuration.
+1. Deploy the backend to the existing Node.js host and set `NODE_ENV=production`, `MONGODB_URI` (a reachable Atlas connection string), strong JWT secrets, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, recharge limits, and `CORS_ORIGIN=https://amulfrontend-gilt.vercel.app` (or a comma-separated list of exact trusted frontend origins) as host secrets/configuration. Render assigns `PORT`; do not set it to a fixed local port.
 2. Run `npm run seed:products` against the intended production database once. Do not run it against an unintended database.
-3. Set the frontend host's `VITE_API_BASE` to the HTTPS backend URL and build/deploy the Vite app (for example, on Vercel).
+3. Leave the frontend host's `VITE_API_BASE` unset; the Vercel rewrite proxies same-origin `/api/*` requests to the Render backend. Build/deploy the Vite app (for example, on Vercel).
 4. Set backend `CORS_ORIGIN` to the exact deployed frontend origin(s), and configure the Razorpay live webhook URL and secret.
 5. Verify health, catalog, authenticated order creation, webhook delivery, and transaction history in staging/test mode before switching to live keys. Never validate the live flow by charging a real payment.
