@@ -9,8 +9,6 @@ const app = express();
 const configuredOrigins = (process.env.CORS_ORIGIN || '').split(',').map(s => s.trim()).filter(Boolean);
 const allowedOrigins = [...new Set([
   'https://amulfrontend-gilt.vercel.app',
-  'https://localhost',
-  'capacitor://localhost',
   ...(process.env.NODE_ENV === 'production' ? [] : ['http://localhost:5500', 'http://127.0.0.1:5500']),
   ...configuredOrigins
 ])];
